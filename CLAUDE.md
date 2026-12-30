@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-A Claude Code **plugin** that ships seventeen skills (markdown, plus a few helper scripts in `skills/koha-review-walkthrough/`) for contributing to [Koha ILS](https://koha-community.org/). There is no application code to build, no test suite, and no lint config — every file under `skills/<name>/` is shipped verbatim to end users via the plugin marketplace. The one exception to "markdown only" is `koha-review-walkthrough`, which ships a Playwright driver template and two small Python helpers; dogfood those (see below) when you change them.
+A Claude Code **plugin** that ships eighteen skills (markdown, plus a few helper scripts in `skills/koha-review-walkthrough/`) for contributing to [Koha ILS](https://koha-community.org/). There is no application code to build, no test suite, and no lint config — every file under `skills/<name>/` is shipped verbatim to end users via the plugin marketplace. The one exception to "markdown only" is `koha-review-walkthrough`, which ships a Playwright driver template and two small Python helpers; dogfood those (see below) when you change them.
 
 Plugin manifest: `.claude-plugin/plugin.json` (single source of truth for `version`). Marketplace entry: `.claude-plugin/marketplace.json` (must be kept in sync with `plugin.json` — same `version`, `description`, `keywords`).
 
@@ -17,6 +17,7 @@ The skills are deliberately split rather than bundled into one mega-skill, and s
 - `koha-syspref` writes an atomicupdate `INSERT` (upgrades), a row in `installer/data/mysql/mandatory/sysprefs.sql` (fresh installs), and the matching `admin/preferences/*.pref` YAML (staff UI) — all three are required.
 - `koha-build` reminds about `restart_all` after swagger YAML changes — `yarn build` alone is not enough. Don't drop that reminder.
 - `koha-workflow` documents the two supported setups: one shared `kohadev` instance (what every other skill defaults to), or one worktree + one `--proxy --name bug_NNNNN` instance per bug. KTD-driving skills must keep honouring `${KTD_INSTANCE:-kohadev}` so the per-bug setup works. Don't hardcode `kohadev`, `localhost:8081`, or the main clone path in new skills.
+- `koha-manual` writes the koha-manual submission for a change. It reads Koha, edits only the manual repository, and never commits, pushes or touches Bugzilla. Keep those limits intact when editing.
 - `koha-bz-apply` is the inverse of `koha-bz`: pulling someone else's patchset down (by bug number) rather than pushing your own up. It's the natural precursor to `koha-review`/`koha-qa` when reviewing other people's work.
 - `koha-dashboard-queue` reads dashboard queues (personal Bugzilla key in `KOHA_DASHBOARD_API_KEY`, never printed) and feeds any workflow: it hands bugs to `koha-bz-fetch`, `koha-bz-apply`, `koha-review`, `koha-qa`, `koha-prove` and `koha-rm-queue`.
 - `koha-rm-queue` is the release-manager loop over the "Ready to push" queue. It calls `koha-dashboard-queue`, `koha-bz-apply`, `koha-review`, `koha-qa`, `koha-prove`, `koha-bz` and `koha-workflow`; signing, pushing and Bugzilla changes sit behind explicit maintainer gates, so keep those gates intact when editing. It ships companion files in its own directory (`bugzilla-update.md`, `rm-recipes.md`).

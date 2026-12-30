@@ -2,7 +2,7 @@
 
 Claude Code skills for contributing to [Koha ILS](https://koha-community.org/).
 
-Bundles seventeen skills:
+Bundles eighteen skills:
 
 | Skill | Triggers | What it does |
 |-------|----------|--------------|
@@ -23,6 +23,7 @@ Bundles seventeen skills:
 | `koha-clean-series` | "clean up the commits", "squash the follow-ups", "untangle these branches" | Gets a branch ready for its first Bugzilla submission without interactive rebase: one bug per branch, self-caught fixes squashed into their parents, no specs or plans in the series. |
 | `koha-dashboard-queue` | "what's in Ready to push", "show my Failed QA", "list the Needs QA queue" | Reads a queue or a user's section from the dashboard.koha-community.org JSON API with your personal Bugzilla API key, presents it in the dashboard's order, and hands bugs to the other skills. Read-only. |
 | `koha-rm-queue` | "work the Ready to push queue", "release manager queue", "push the QA'd bugs" | Release-manager loop over the Ready to push queue: apply, QA review, RM follow-ups, DBRev, sign-off, push and Bugzilla updates, with the maintainer gating signing, pushing and every Bugzilla change. |
+| `koha-manual` | "document bug NNNNN", "write the manual docs", "/koha-manual NNNNN" | Writes or updates Koha Manual pages for a bug, branch or commit range, checking every claim against the code, then builds, spell-checks and reports the evidence. Leaves the edits uncommitted for you to review. |
 
 ## Requirements
 
@@ -31,6 +32,7 @@ Bundles seventeen skills:
 - **KTD** ([Koha Testing Docker](https://gitlab.com/koha-community/koha-testing-docker)) running, with container name `kohadev-koha-1` — for `koha-prove`, `koha-cypress`, `koha-qa`, `koha-build`, `koha-schema-apply`
 - **`curl` and `jq`**, plus a personal Bugzilla API key in `KOHA_DASHBOARD_API_KEY` — for `koha-dashboard-queue` and `koha-rm-queue` (see below)
 - **Playwright MCP** (the `playwright` plugin) and `python3` — for `koha-review-walkthrough`
+- A [koha-manual](https://gitlab.com/koha-community/koha-manual) clone (set `KOHA_MANUAL_DIR`, and give Claude Code access with `--add-dir`) with its Python environment and `enchant` — for `koha-manual`
 - A local Koha checkout — for `atomicupdate`, `koha-syspref`, `koha-review` (run from the repo root)
 
 ### Dashboard credentials (`koha-dashboard-queue`, `koha-rm-queue`)
