@@ -1,6 +1,6 @@
 ---
 name: koha-manual
-description: Write or update Koha Manual documentation (reStructuredText in the koha-manual repository) from a Koha bug, branch or commit range. Use when asked to document a Koha bug, feature, system preference, permission or command line script, when a bug is at "Needs documenting", or when editing any .rst file in koha-manual.
+description: Write or update Koha Manual documentation (reStructuredText in the koha-manual repository) from a Koha bug, branch or commit range. Use when asked to document a Koha bug, feature, system preference, permission or command line script, when a bug is at "Needs documenting", or when editing any .rst file in koha-manual. Commits, opens a draft merge request from the user's fork and links it from the bug.
 argument-hint: "[bug number | branch | commit range]"
 ---
 
@@ -19,9 +19,10 @@ Two repositories are involved:
 
 ## Hard limits
 
-1. **Never commit, push, open a merge request or change Bugzilla.** Leave the
-   edits uncommitted and hand over a proposed commit message. Community policy
-   requires a human author who has personally reviewed every commit.
+1. **Draft only.** Commit, push to the user's fork and open the merge request
+   as a **Draft**. Never mark it ready, approve or merge it, and never push to
+   the community repository's branches. Community policy requires a human author
+   who has personally reviewed every commit: the draft is where that happens.
 2. **Never document from the commit message alone.** Commit messages and test
    plans describe intent and are often out of date by the last follow-up.
    Confirm every statement against the final code.
@@ -108,6 +109,12 @@ Start from an up-to-date main branch, on a new branch such as
 Read the surrounding section first. Follow the rules below, and keep the diff to
 what the bug needs. Do not reformat or restyle untouched text.
 
+If the clone's checked-out branch is busy with other work, use a temporary
+`git worktree` from `upstream/main` rather than switching it.
+
+If the text links to a label that another unmerged manual branch adds, branch
+from that branch instead, and say so in the merge request description.
+
 ### 5. Check
 
 Read the manual's `CLAUDE.md` first: with `--add-dir` it may not be loaded for
@@ -128,10 +135,54 @@ confirm that `git status` does not list it.
 
 If a check cannot run, report that. Never imply that it passed.
 
-### 6. Report
+### 6. Commit, push and open a draft merge request
+
+Only when the checks have run and your own changes are clean.
+
+1. Commit with the message under "Commit message", as the user (their git
+   identity). One bug, one branch, one merge request.
+2. Push the branch to the user's fork, never to the community repository. Find
+   the fork remote with `git remote -v`.
+3. Look for an existing merge request for the bug first
+   (`glab mr list --repo koha-community/koha-manual --search NNNNN`) and the
+   bug's "Documentation submission" field. If there is one, ask before adding
+   another; a revision is a new commit on the same branch.
+4. Open the draft:
+
+   ```bash
+   glab mr create --repo koha-community/koha-manual \
+     --head <user>/koha-manual --source-branch <branch> --target-branch main \
+     --draft --yes --title "Bug NNNNN: <summary>" --description "<text>"
+   ```
+
+   The description gives the bug URL, what changed, any merge request it depends
+   on (whose commit also shows until that one is merged), and whether the bug is
+   still unpushed. Do not claim that anyone has reviewed the text.
+
+Without `glab` or a fork remote, stop after the commit and give the user the
+remaining commands.
+
+### 7. Link the bug to the merge request
+
+Put the merge request URL in the bug's "Documentation submission" field
+(`cf_manual`), so that bug and manual text link both ways. `git bz edit` has no
+option for it, so reuse the authenticated client from the `koha-bz` skill, run
+from inside a git repository:
+
+```perl
+use lib '<perl-git-bz checkout>/lib';
+use GitBz::Commands;
+GitBz::Commands->new->{client}->update_bug( NNNNN, cf_manual => '<MR URL>' );
+```
+
+If the field already holds a different URL, do not overwrite it: ask. Read the
+bug back to confirm the value. Change nothing else on the bug.
+
+### 8. Report
 
 Finish with:
 
+- **Merge request**: the draft's URL, and whether the bug field was set.
 - **Changed**: files and sections.
 - **Evidence**: each behavioral claim with the Koha `file:line` behind it.
 - **Screenshots**: those you added, and those still needed, with page, state to
@@ -139,7 +190,7 @@ Finish with:
   the change has made out of date.
 - **Questions**: anything that the code did not settle.
 - **Checks**: result of the build and the spelling check.
-- **Commit message**: see below.
+- **To review**: remind the user to read the diff, then mark the draft ready.
 
 ## Language
 
@@ -399,7 +450,7 @@ For every image:
 
 ## Commit message
 
-Propose this, and let the user commit it after their review:
+Use this form:
 
 ```text
 Bug 12345: Document the ExamplePreference system preference
